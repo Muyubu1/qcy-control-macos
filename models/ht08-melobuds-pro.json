@@ -1,0 +1,33 @@
+{
+  "$schema": "./schema.json",
+  "id": "ht08-melobuds-pro",
+  "name": "QCY MeloBuds Pro (HT08)",
+  "match": {
+    "vendorIds": [19785, 19786, 19790],
+    "namePatterns": ["MELOBUDS PRO", "HT08"]
+  },
+  "anc": {
+    "protocol": "scene17",
+    "command": "0x17",
+    "modes": ["off", "anc", "transparency"],
+    "offPayload": ["0x02", "0x00", "0x00"],
+    "scenes": [
+      { "id": 5, "labelKey": "anc.scene.adaptive", "name": "Adaptive", "levels": 1 },
+      { "id": 1, "labelKey": "anc.scene.indoor", "name": "Indoor", "levels": 3 },
+      { "id": 2, "labelKey": "anc.scene.commuting", "name": "Commuting", "levels": 3 },
+      { "id": 3, "labelKey": "anc.scene.noisy", "name": "Noisy", "levels": 3 },
+      { "id": 4, "labelKey": "anc.scene.wind", "name": "Anti-wind", "levels": 1 }
+    ],
+    "transparency": {
+      "levels": 7,
+      "zeroLevelSubMode": "0x02"
+    }
+  },
+  "features": {
+    "ldac": {
+      "enabled": true
+    },
+    "batteryCommand": "0x2F"
+  },
+  "pollCommands": ["0x17", "0x09", "0x16", "0x23", "0x2F"]
+}

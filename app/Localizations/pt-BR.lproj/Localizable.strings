@@ -1,0 +1,81 @@
+/* Cenas de ANC */
+"anc.scene.adaptive" = "Adaptativo";
+"anc.scene.indoor" = "Ambiente interno";
+"anc.scene.commuting" = "Transporte";
+"anc.scene.noisy" = "Barulhento";
+"anc.scene.wind" = "Antivento";
+
+/* Funções de Toque */
+"key.func.none" = "Nenhum";
+"key.func.play_pause" = "Reproduzir/Pausar";
+"key.func.previous" = "Faixa anterior";
+"key.func.next" = "Próxima faixa";
+"key.func.voice_assistant" = "Assistente de voz";
+"key.func.volume_up" = "Volume +";
+"key.func.volume_down" = "Volume −";
+"key.func.game_mode" = "Modo jogo";
+"key.func.anc_mode" = "Modo ANC";
+
+/* Gestos de Toque */
+"key.slot.left_single" = "Esq. toque único";
+"key.slot.right_single" = "Dir. toque único";
+"key.slot.left_double" = "Esq. toque duplo";
+"key.slot.right_double" = "Dir. toque duplo";
+"key.slot.left_triple" = "Esq. toque triplo";
+"key.slot.right_triple" = "Dir. toque triplo";
+
+/* Predefinições do Equalizador */
+"eq.preset.flat" = "Plano";
+"eq.preset.bass_boost" = "Reforço de graves";
+"eq.preset.pop" = "Pop";
+"eq.preset.rock" = "Rock";
+"eq.preset.soft" = "Suave";
+"eq.preset.classic" = "Clássico";
+"eq.preset.vocal" = "Voz";
+
+/* Status de Conexão */
+"status.starting" = "Iniciando…";
+"status.disconnected" = "Fones desconectados";
+"status.bt_unauthorized" = "Sem permissão de Bluetooth (Ajustes do Sistema › Privacidade › Bluetooth)";
+"status.bt_off" = "Bluetooth desligado";
+"status.bt_not_ready" = "Bluetooth não está pronto";
+"status.scanning" = "Procurando fones… (abra o estojo)";
+"status.connecting" = "Conectando…";
+"status.discovering" = "Lendo serviços…";
+"status.connect_failed" = "Falha na conexão";
+"status.connection_lost" = "Conexão perdida";
+"status.no_service" = "Serviço QCY não encontrado";
+"status.no_control_channel" = "Canal de controle não encontrado";
+"status.connected" = "Conectado";
+
+/* Cabeçalho e Bateria */
+"action.refresh" = "Atualizar";
+"battery.left" = "Esquerdo";
+"battery.right" = "Direito";
+"battery.case" = "Estojo";
+
+/* Abas */
+"tab.sound" = "Som";
+"tab.eq" = "Equalizador";
+"tab.touch" = "Toque";
+
+/* Aba Som */
+"sound.mode" = "Modo";
+"sound.mode.off" = "Desligado";
+"sound.mode.anc" = "ANC";
+"sound.mode.transparency" = "Transparência";
+"sound.anc.scene" = "Ambiente";
+"sound.level" = "Nível";
+"sound.game_mode" = "Modo jogo (baixa latência)";
+"sound.ldac" = "LDAC (inativo no Mac, para Android)";
+"sound.balance" = "Balanço";
+"sound.balance.left_short" = "E";
+"sound.balance.right_short" = "D";
+"sound.balance.center" = "Centro";
+
+/* Aba Equalizador */
+"eq.preset" = "Predefinição";
+
+/* Rodapé */
+"footer.launch_at_login" = "Iniciar com o Mac";
+"footer.quit" = "Sair";

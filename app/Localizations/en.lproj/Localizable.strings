@@ -1,0 +1,81 @@
+/* ANC Scenes */
+"anc.scene.adaptive" = "Adaptive";
+"anc.scene.indoor" = "Indoor";
+"anc.scene.commuting" = "Commuting";
+"anc.scene.noisy" = "Noisy";
+"anc.scene.wind" = "Anti-wind";
+
+/* Touch Control Functions */
+"key.func.none" = "None";
+"key.func.play_pause" = "Play/Pause";
+"key.func.previous" = "Previous track";
+"key.func.next" = "Next track";
+"key.func.voice_assistant" = "Voice assistant";
+"key.func.volume_up" = "Volume +";
+"key.func.volume_down" = "Volume −";
+"key.func.game_mode" = "Gaming mode";
+"key.func.anc_mode" = "ANC mode";
+
+/* Touch Control Slots */
+"key.slot.left_single" = "Left single";
+"key.slot.right_single" = "Right single";
+"key.slot.left_double" = "Left double";
+"key.slot.right_double" = "Right double";
+"key.slot.left_triple" = "Left triple";
+"key.slot.right_triple" = "Right triple";
+
+/* Equalizer Presets */
+"eq.preset.flat" = "Flat";
+"eq.preset.bass_boost" = "Bass boost";
+"eq.preset.pop" = "Pop";
+"eq.preset.rock" = "Rock";
+"eq.preset.soft" = "Soft";
+"eq.preset.classic" = "Classic";
+"eq.preset.vocal" = "Vocal";
+
+/* Connection Status */
+"status.starting" = "Starting…";
+"status.disconnected" = "Earbuds not connected";
+"status.bt_unauthorized" = "No Bluetooth permission (System Settings › Privacy › Bluetooth)";
+"status.bt_off" = "Bluetooth is off";
+"status.bt_not_ready" = "Bluetooth not ready";
+"status.scanning" = "Searching for earbuds… (open case)";
+"status.connecting" = "Connecting…";
+"status.discovering" = "Reading services…";
+"status.connect_failed" = "Connection failed";
+"status.connection_lost" = "Connection lost";
+"status.no_service" = "QCY service not found";
+"status.no_control_channel" = "Control channel not found";
+"status.connected" = "Connected";
+
+/* Header & Battery */
+"action.refresh" = "Refresh";
+"battery.left" = "Left";
+"battery.right" = "Right";
+"battery.case" = "Case";
+
+/* Tabs */
+"tab.sound" = "Sound";
+"tab.eq" = "Equalizer";
+"tab.touch" = "Touch";
+
+/* Sound Tab */
+"sound.mode" = "Mode";
+"sound.mode.off" = "Off";
+"sound.mode.anc" = "ANC";
+"sound.mode.transparency" = "Transparency";
+"sound.anc.scene" = "Scene";
+"sound.level" = "Level";
+"sound.game_mode" = "Gaming mode (low latency)";
+"sound.ldac" = "LDAC (inactive on Mac, for Android)";
+"sound.balance" = "Balance";
+"sound.balance.left_short" = "L";
+"sound.balance.right_short" = "R";
+"sound.balance.center" = "Center";
+
+/* Equalizer Tab */
+"eq.preset" = "Preset";
+
+/* Footer */
+"footer.launch_at_login" = "Launch at login";
+"footer.quit" = "Quit";

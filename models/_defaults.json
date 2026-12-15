@@ -1,0 +1,72 @@
+{
+  "gatt": {
+    "service": "A001",
+    "command": "1001",
+    "notify": "1002",
+    "battery": "0008",
+    "eq": "000B",
+    "keys": "000D",
+    "companyId": "0x521C",
+    "bleNamePrefix": "QCY-APP",
+    "classicNameContains": "QCY"
+  },
+  "features": {
+    "gameMode": {
+      "enabled": true,
+      "command": "0x09",
+      "on": "0x01",
+      "off": "0x02"
+    },
+    "ldac": {
+      "enabled": false,
+      "command": "0x23",
+      "on": "0x01",
+      "off": "0x02"
+    },
+    "balance": {
+      "enabled": true,
+      "command": "0x16",
+      "min": 0,
+      "max": 100,
+      "center": 50
+    },
+    "batteryCommand": null
+  },
+  "eq": {
+    "enabled": true,
+    "minGain": -8,
+    "maxGain": 8,
+    "frequencies": ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"],
+    "presets": [
+      { "id": "flat", "labelKey": "eq.preset.flat", "name": "Flat", "bands": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      { "id": "bass_boost", "labelKey": "eq.preset.bass_boost", "name": "Bass boost", "bands": [6, 5, 4, 2, 0, 0, 0, 0, 0, 0] },
+      { "id": "pop", "labelKey": "eq.preset.pop", "name": "Pop", "bands": [-1, 1, 3, 4, 3, 0, -1, -1, 1, 2] },
+      { "id": "rock", "labelKey": "eq.preset.rock", "name": "Rock", "bands": [4, 3, 1, -1, -2, -1, 1, 3, 4, 4] },
+      { "id": "soft", "labelKey": "eq.preset.soft", "name": "Soft", "bands": [1, 1, 0, 0, 0, 0, -1, -2, -3, -3] },
+      { "id": "classic", "labelKey": "eq.preset.classic", "name": "Classic", "bands": [3, 2, 1, 0, 0, 0, 0, 1, 2, 3] },
+      { "id": "vocal", "labelKey": "eq.preset.vocal", "name": "Vocal", "bands": [-3, -2, 0, 2, 3, 3, 2, 1, 0, -1] }
+    ]
+  },
+  "touch": {
+    "enabled": true,
+    "slots": [
+      { "id": 1, "labelKey": "key.slot.left_single", "name": "Left single" },
+      { "id": 2, "labelKey": "key.slot.right_single", "name": "Right single" },
+      { "id": 3, "labelKey": "key.slot.left_double", "name": "Left double" },
+      { "id": 4, "labelKey": "key.slot.right_double", "name": "Right double" },
+      { "id": 5, "labelKey": "key.slot.left_triple", "name": "Left triple" },
+      { "id": 6, "labelKey": "key.slot.right_triple", "name": "Right triple" }
+    ],
+    "functions": [
+      { "id": 0, "labelKey": "key.func.none", "name": "None" },
+      { "id": 1, "labelKey": "key.func.play_pause", "name": "Play/Pause" },
+      { "id": 2, "labelKey": "key.func.previous", "name": "Previous track" },
+      { "id": 3, "labelKey": "key.func.next", "name": "Next track" },
+      { "id": 4, "labelKey": "key.func.voice_assistant", "name": "Voice assistant" },
+      { "id": 5, "labelKey": "key.func.volume_up", "name": "Volume +" },
+      { "id": 6, "labelKey": "key.func.volume_down", "name": "Volume −" },
+      { "id": 7, "labelKey": "key.func.game_mode", "name": "Gaming mode" },
+      { "id": 8, "labelKey": "key.func.anc_mode", "name": "ANC mode" }
+    ]
+  }
+}

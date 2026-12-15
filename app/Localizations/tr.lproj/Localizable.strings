@@ -1,0 +1,81 @@
+/* ANC Ortamları */
+"anc.scene.adaptive" = "Uyarlanabilir";
+"anc.scene.indoor" = "İç mekân";
+"anc.scene.commuting" = "Yolculuk";
+"anc.scene.noisy" = "Gürültülü";
+"anc.scene.wind" = "Rüzgâr";
+
+/* Dokunma İşlevleri */
+"key.func.none" = "Yok";
+"key.func.play_pause" = "Oynat/Durdur";
+"key.func.previous" = "Önceki";
+"key.func.next" = "Sonraki";
+"key.func.voice_assistant" = "Sesli asistan";
+"key.func.volume_up" = "Ses +";
+"key.func.volume_down" = "Ses −";
+"key.func.game_mode" = "Oyun modu";
+"key.func.anc_mode" = "ANC modu";
+
+/* Dokunma Hareketleri */
+"key.slot.left_single" = "Sol tek";
+"key.slot.right_single" = "Sağ tek";
+"key.slot.left_double" = "Sol çift";
+"key.slot.right_double" = "Sağ çift";
+"key.slot.left_triple" = "Sol üçlü";
+"key.slot.right_triple" = "Sağ üçlü";
+
+/* Ekolayzır Hazır Ayarları */
+"eq.preset.flat" = "Düz";
+"eq.preset.bass_boost" = "Bas güçlü";
+"eq.preset.pop" = "Pop";
+"eq.preset.rock" = "Rock";
+"eq.preset.soft" = "Yumuşak";
+"eq.preset.classic" = "Klasik";
+"eq.preset.vocal" = "Konuşma";
+
+/* Bağlantı Durumu */
+"status.starting" = "Başlatılıyor…";
+"status.disconnected" = "Kulaklık bağlı değil";
+"status.bt_unauthorized" = "Bluetooth izni yok (Sistem Ayarları › Gizlilik › Bluetooth)";
+"status.bt_off" = "Bluetooth kapalı";
+"status.bt_not_ready" = "Bluetooth hazır değil";
+"status.scanning" = "Kulaklık aranıyor… (kutuyu aç)";
+"status.connecting" = "Bağlanıyor…";
+"status.discovering" = "Servisler okunuyor…";
+"status.connect_failed" = "Bağlanamadı";
+"status.connection_lost" = "Bağlantı koptu";
+"status.no_service" = "QCY servisi yok";
+"status.no_control_channel" = "Kumanda kanalı yok";
+"status.connected" = "Bağlı";
+
+/* Üst Bilgi ve Pil */
+"action.refresh" = "Yenile";
+"battery.left" = "Sol";
+"battery.right" = "Sağ";
+"battery.case" = "Kutu";
+
+/* Sekmeler */
+"tab.sound" = "Ses";
+"tab.eq" = "Ekolayzır";
+"tab.touch" = "Dokunma";
+
+/* Ses Sekmesi */
+"sound.mode" = "Mod";
+"sound.mode.off" = "Kapalı";
+"sound.mode.anc" = "Gürültü eng.";
+"sound.mode.transparency" = "Şeffaflık";
+"sound.anc.scene" = "Ortam";
+"sound.level" = "Seviye";
+"sound.game_mode" = "Oyun modu (düşük gecikme)";
+"sound.ldac" = "LDAC (Mac'te etkisiz, Android için)";
+"sound.balance" = "Denge";
+"sound.balance.left_short" = "S";
+"sound.balance.right_short" = "Sğ";
+"sound.balance.center" = "Orta";
+
+/* Ekolayzır Sekmesi */
+"eq.preset" = "Hazır ayar";
+
+/* Alt Bilgi */
+"footer.launch_at_login" = "Açılışta başlat";
+"footer.quit" = "Çıkış";

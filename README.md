@@ -62,8 +62,20 @@ Frame: `FF <len> <cmd> <paramLen> <params…>`. Examples on MeloBuds Pro:
 
 `tools/` has two read-only Python scripts (`bleak`) for discovering a QCY device and dumping its current settings — useful to check whether another QCY model is compatible.
 
-### Other QCY models
-Models exposing the same `a001` service will likely work for battery/ANC on/off. ANC scene IDs differ per model; PRs with tested models are welcome.
+### Supported & other QCY models
+Device profiles are separated from the Swift code and defined declaratively as one JSON file per model in [`models/`](models/):
+
+- `models/ht08-melobuds-pro.json` — QCY MeloBuds Pro (HT08)
+- `models/ht05-melobuds-anc.json` — QCY MeloBuds ANC (HT05)
+
+Other QCY models exposing the same `a001` service fall back to a generic profile automatically. To add full support for a new model (ANC scenes, touch mappings, LDAC, custom GATT UUIDs, etc.), just add a JSON file in `models/` — no Swift changes needed. See [`models/README.md`](models/README.md) for the step-by-step guide and `python3 tools/validate_models.py`.
+
+### Translations
+The app follows your macOS system language automatically (English, Brazilian Portuguese, and Turkish are included). To add a new language:
+
+1. Copy `app/Localizations/en.lproj` to `app/Localizations/<lang>.lproj` (for example, `es.lproj`, `de.lproj`, `fr.lproj`).
+2. Translate `Localizable.strings` and `InfoPlist.strings`.
+3. Run `./build.sh` inside `app/` — all `*.lproj` folders are bundled automatically.
 
 ## Credits
 Protocol knowledge from **[hui1601/Quicky](https://github.com/hui1601/quicky)** (Linux/Go), which documents the QCY BLE protocol. This app is an independent Swift implementation for macOS.

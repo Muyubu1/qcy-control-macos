@@ -1,0 +1,43 @@
+{
+  "$schema": "./schema.json",
+  "id": "ht05-melobuds-anc",
+  "name": "QCY MeloBuds ANC (HT05)",
+  "match": {
+    "vendorIds": [19777, 19778],
+    "namePatterns": ["HT05", "MELOBUDS ANC"]
+  },
+  "anc": {
+    "protocol": "compact0C",
+    "command": "0x0C",
+    "modes": ["off", "anc", "transparency"],
+    "offCodes": ["0x02", "0x00"],
+    "scenes": [
+      { "id": 1, "labelKey": "anc.scene.indoor", "name": "Indoor", "codes": ["0x41", "0x42", "0x43"] },
+      { "id": 2, "labelKey": "anc.scene.commuting", "name": "Commuting", "codes": ["0x51", "0x52", "0x53"] },
+      { "id": 3, "labelKey": "anc.scene.noisy", "name": "Noisy", "codes": ["0x61", "0x62", "0x63"] },
+      { "id": 4, "labelKey": "anc.scene.wind", "name": "Anti-wind", "codes": ["0x71"] }
+    ],
+    "transparency": {
+      "codes": ["0xA0", "0xA1", "0xA2", "0xA3", "0xA4", "0xA5", "0xA6"]
+    }
+  },
+  "features": {
+    "ldac": {
+      "enabled": false
+    }
+  },
+  "touch": {
+    "functions": [
+      { "id": 0, "labelKey": "key.func.none", "name": "None" },
+      { "id": 1, "labelKey": "key.func.play_pause", "name": "Play/Pause" },
+      { "id": 2, "labelKey": "key.func.previous", "name": "Previous track" },
+      { "id": 3, "labelKey": "key.func.next", "name": "Next track" },
+      { "id": 4, "labelKey": "key.func.voice_assistant", "name": "Voice assistant" },
+      { "id": 5, "labelKey": "key.func.volume_up", "name": "Volume +" },
+      { "id": 6, "labelKey": "key.func.volume_down", "name": "Volume −" },
+      { "id": 7, "labelKey": "key.func.game_mode", "name": "Gaming mode" },
+      { "id": 11, "labelKey": "key.func.anc_mode", "name": "ANC mode" }
+    ]
+  },
+  "pollCommands": ["0x0C", "0x09", "0x16"]
+}

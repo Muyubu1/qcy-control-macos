@@ -1,0 +1,60 @@
+name: Build and Release QCY Kontrol
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Universal macOS App
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Universal App
+        run: ./app/build.sh --universal
+
+      - name: Verify Universal Binary and Signature
+        run: |
+          ARCHS=$(lipo -archs "app/QCY Kontrol.app/Contents/MacOS/QCYKontrol")
+          echo "Built architectures: $ARCHS"
+          echo "$ARCHS" | grep -qw x86_64
+          echo "$ARCHS" | grep -qw arm64
+          codesign --verify --deep --strict "app/QCY Kontrol.app"
+
+      - name: Create DMG
+        run: |
+          mkdir -p dist
+
+          hdiutil create \
+            -volname "QCY Kontrol" \
+            -srcfolder "app/QCY Kontrol.app" \
+            -ov \
+            -format UDZO \
+            "dist/QCY-Kontrol-${GITHUB_REF_NAME}.dmg"
+
+      - name: Generate checksums
+        run: |
+          shasum -a 256 dist/*.dmg > dist/SHA256SUMS.txt
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: QCY-Kontrol-${{ github.ref_name }}
+          path: dist/
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.dmg
+            dist/SHA256SUMS.txt

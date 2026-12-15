@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Muyubu1/qcy-control-macos/blob/master/models/schema.json",
+  "title": "QCY Earbuds Model Profile",
+  "description": "Declarative hardware & BLE protocol definition for a QCY earbuds model.",
+  "type": "object",
+  "required": ["id", "name", "match"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Unique lowercase slug identifying this model (e.g. 'ht08-melobuds-pro')."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable model name (e.g. 'QCY MeloBuds Pro (HT08)')."
+    },
+    "match": {
+      "type": "object",
+      "description": "Rules used to detect this model over BLE manufacturer data and Classic Bluetooth name.",
+      "additionalProperties": false,
+      "properties": {
+        "vendorIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/uint16" },
+          "description": "QCY vendor IDs from BLE manufacturer data bytes 0..1 (big-endian)."
+        },
+        "namePatterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Case-insensitive substrings matched against the Bluetooth device name."
+        }
+      }
+    },
+    "gatt": {
+      "type": "object",
+      "description": "Optional BLE GATT UUID and discovery overrides (inherits from _defaults.json).",
+      "additionalProperties": false,
+      "properties": {
+        "service": { "type": "string", "minLength": 4 },
+        "command": { "type": "string", "minLength": 4 },
+        "notify": { "type": "string", "minLength": 4 },
+        "battery": { "type": "string", "minLength": 4 },
+        "eq": { "type": "string", "minLength": 4 },
+        "keys": { "type": "string", "minLength": 4 },
+        "companyId": { "$ref": "#/$defs/uint16" },
+        "bleNamePrefix": { "type": "string", "minLength": 1 },
+        "classicNameContains": { "type": "string", "minLength": 1 }
+      }
+    },
+    "anc": {
+      "type": ["object", "null"],
+      "description": "Noise control configuration. Set to null or omit if the model does not support ANC.",
+      "additionalProperties": false,
+      "required": ["protocol"],
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "protocol": {
+          "type": "string",
+          "enum": ["scene17", "compact0C"],
+          "description": "'scene17' uses 3-byte [mode, scene, level] frames (e.g. HT08); 'compact0C' uses single-byte codes (e.g. HT05, T13 ANC)."
+        },
+        "command": {
+          "$ref": "#/$defs/byte",
+          "description": "Framed BLE command byte (defaults to 0x17 for scene17, 0x0C for compact0C)."
+        },
+        "modes": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["off", "anc", "transparency"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "offPayload": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/byte" },
+          "minItems": 1,
+          "description": "Payload bytes sent for ANC Off in 'scene17' protocol (default ['0x02', '0x00', '0x00'])."
+        },
+        "offCodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/byte" },
+          "minItems": 1,
+          "description": "Single-byte codes representing ANC Off in 'compact0C' protocol. First code is sent; all are recognized on read."
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/byte" },
+              "labelKey": { "type": "string" },
+              "name": { "type": "string", "minLength": 1 },
+              "levels": { "type": "integer", "minimum": 1, "maximum": 16 },
+              "codes": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/byte" },
+                "minItems": 1,
+                "description": "For 'compact0C': byte code per level (index 0 = level 1)."
+              }
+            }
+          }
+        },
+        "transparency": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "levels": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "zeroLevelSubMode": {
+              "$ref": "#/$defs/byte",
+              "description": "Optional sub-mode byte sent at transparency level 1 in 'scene17' (e.g. '0x02' sends [0x03, 0x02, 0x00])."
+            },
+            "codes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/byte" },
+              "minItems": 1,
+              "description": "For 'compact0C': byte code per transparency level (index 0 = level 1)."
+            }
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "description": "Optional overrides for toggle/slider features (inherits from _defaults.json).",
+      "additionalProperties": false,
+      "properties": {
+        "gameMode": { "$ref": "#/$defs/toggleFeature" },
+        "ldac": { "$ref": "#/$defs/toggleFeature" },
+        "balance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "command": { "$ref": "#/$defs/byte" },
+            "min": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "max": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "center": { "type": "integer", "minimum": 0, "maximum": 255 }
+          }
+        },
+        "batteryCommand": {
+          "oneOf": [
+            { "$ref": "#/$defs/byte" },
+            { "type": "null" }
+          ],
+          "description": "Optional framed command byte for querying battery (e.g. '0x2F')."
+        }
+      }
+    },
+    "eq": {
+      "type": "object",
+      "description": "Optional equalizer overrides (inherits from _defaults.json).",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "minGain": { "type": "integer", "minimum": -128, "maximum": 127 },
+        "maxGain": { "type": "integer", "minimum": -128, "maximum": 127 },
+        "frequencies": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "presets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "bands"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "labelKey": { "type": "string" },
+              "name": { "type": "string", "minLength": 1 },
+              "bands": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": -128, "maximum": 127 },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "touch": {
+      "type": "object",
+      "description": "Optional touch control remapping overrides (inherits from _defaults.json).",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "slots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyOption" }
+        },
+        "functions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyOption" }
+        }
+      }
+    },
+    "pollCommands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/byte" },
+      "description": "Optional explicit list of command IDs queried via 0xFE on refresh. Auto-derived from enabled features when omitted."
+    }
+  },
+  "$defs": {
+    "byte": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0, "maximum": 255 },
+        { "type": "string", "pattern": "^0[xX][0-9a-fA-F]{1,2}$" }
+      ]
+    },
+    "uint16": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0, "maximum": 65535 },
+        { "type": "string", "pattern": "^0[xX][0-9a-fA-F]{1,4}$" }
+      ]
+    },
+    "toggleFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "command": { "$ref": "#/$defs/byte" },
+        "on": { "$ref": "#/$defs/byte" },
+        "off": { "$ref": "#/$defs/byte" }
+      }
+    },
+    "keyOption": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/byte" },
+        "labelKey": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
