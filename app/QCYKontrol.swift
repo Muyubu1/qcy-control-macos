@@ -4,6 +4,7 @@ import SwiftUI
 import CoreBluetooth
 import IOBluetooth
 import ServiceManagement
+import CoreAudio
 
 // MARK: - UUID'ler
 enum U {
@@ -289,6 +290,79 @@ final class QCYDevice: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
     }
 }
 
+// MARK: - Ses yönlendirme
+/// Kulaklığın mikrofonu kullanıldığında Bluetooth çağrı moduna (HFP, 16 kHz) düşer ve ses kalitesi bozulur.
+/// Bu sınıf durumu izler; girişi Mac'in dahili mikrofonuna alarak kulaklığı müzik moduna döndürür.
+final class AudioRoute: ObservableObject {
+    enum Mode { case notHeadset, music, call }
+    @Published var mode: Mode = .notHeadset
+    @Published var inputIsHeadset = false
+    @Published var avoidHeadsetMic = UserDefaults.standard.bool(forKey: "avoidHeadsetMic") {
+        didSet {
+            UserDefaults.standard.set(avoidHeadsetMic, forKey: "avoidHeadsetMic")
+            if avoidHeadsetMic { refresh() }
+        }
+    }
+    private var timer: Timer?
+    private let sys = AudioObjectID(kAudioObjectSystemObject)
+
+    init() {
+        for sel in [kAudioHardwarePropertyDefaultInputDevice, kAudioHardwarePropertyDefaultOutputDevice] {
+            var a = Self.addr(sel)
+            AudioObjectAddPropertyListenerBlock(sys, &a, .main) { [weak self] _, _ in self?.refresh() }
+        }
+        // Örnekleme hızı değişimi (mod geçişi) için hafif bir yoklama
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refresh() }
+        refresh()
+    }
+
+    private static func addr(_ sel: AudioObjectPropertySelector, _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: sel, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+    }
+    private func u32(_ id: AudioObjectID, _ sel: AudioObjectPropertySelector) -> UInt32 {
+        var a = Self.addr(sel); var v: UInt32 = 0; var n = UInt32(MemoryLayout<UInt32>.size)
+        return AudioObjectGetPropertyData(id, &a, 0, nil, &n, &v) == noErr ? v : 0
+    }
+    private func sampleRate(_ id: AudioObjectID) -> Double {
+        var a = Self.addr(kAudioDevicePropertyNominalSampleRate); var v: Float64 = 0; var n = UInt32(MemoryLayout<Float64>.size)
+        return AudioObjectGetPropertyData(id, &a, 0, nil, &n, &v) == noErr ? v : 0
+    }
+    private func isBluetooth(_ id: AudioObjectID) -> Bool {
+        let t = u32(id, kAudioDevicePropertyTransportType)
+        return t == kAudioDeviceTransportTypeBluetooth || t == kAudioDeviceTransportTypeBluetoothLE
+    }
+    private func hasInput(_ id: AudioObjectID) -> Bool {
+        var a = Self.addr(kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput); var n: UInt32 = 0
+        return AudioObjectGetPropertyDataSize(id, &a, 0, nil, &n) == noErr && n > 0
+    }
+    private func builtInMic() -> AudioObjectID? {
+        var a = Self.addr(kAudioHardwarePropertyDevices); var n: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(sys, &a, 0, nil, &n) == noErr else { return nil }
+        var ids = [AudioObjectID](repeating: 0, count: Int(n) / MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(sys, &a, 0, nil, &n, &ids) == noErr else { return nil }
+        return ids.first { u32($0, kAudioDevicePropertyTransportType) == kAudioDeviceTransportTypeBuiltIn && hasInput($0) }
+    }
+
+    func refresh() {
+        let inp = u32(sys, kAudioHardwarePropertyDefaultInputDevice)
+        let out = u32(sys, kAudioHardwarePropertyDefaultOutputDevice)
+        let inHeadset = inp != 0 && isBluetooth(inp)
+        if inHeadset && avoidHeadsetMic { useBuiltInMic(); return }
+        let m: Mode = (out != 0 && isBluetooth(out)) ? (sampleRate(out) <= 16000 ? .call : .music) : .notHeadset
+        if m != mode { mode = m }
+        if inHeadset != inputIsHeadset { inputIsHeadset = inHeadset }
+    }
+
+    /// Varsayılan girişi Mac'in dahili mikrofonuna alır.
+    func useBuiltInMic() {
+        guard var mic = builtInMic() else { return }
+        var a = Self.addr(kAudioHardwarePropertyDefaultInputDevice)
+        guard u32(sys, kAudioHardwarePropertyDefaultInputDevice) != mic else { return }
+        AudioObjectSetPropertyData(sys, &a, 0, nil, UInt32(MemoryLayout<AudioObjectID>.size), &mic)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.refresh() }
+    }
+}
+
 // MARK: - Arayüz
 struct BatteryView: View {
     let title: String; let b: Battery
@@ -306,6 +380,7 @@ struct BatteryView: View {
 
 struct ContentView: View {
     @ObservedObject var dev: QCYDevice
+    @ObservedObject var route: AudioRoute
     @State private var tab = 0
 
     var body: some View {
@@ -336,6 +411,8 @@ struct ContentView: View {
                 }
             }.disabled(!dev.connected)
             Divider()
+            routeView
+            Divider()
             HStack {
                 Toggle("Açılışta başlat", isOn: Binding(
                     get: { SMAppService.mainApp.status == .enabled },
@@ -347,6 +424,32 @@ struct ContentView: View {
         }
         .padding(14)
         .frame(width: 340)
+    }
+
+    var routeView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                switch route.mode {
+                case .call:
+                    Label("Çağrı modu: ses kalitesi düşük", systemImage: "phone.fill").foregroundStyle(.orange)
+                case .music:
+                    Label("Müzik modu", systemImage: "music.note").foregroundStyle(.green)
+                case .notHeadset:
+                    Label("Ses çıkışı kulaklıkta değil", systemImage: "speaker.wave.2").foregroundStyle(.secondary)
+                }
+                Spacer()
+                if route.inputIsHeadset {
+                    Button("Ses kalitesini düzelt") { route.useBuiltInMic() }
+                }
+            }.font(.callout)
+            if route.mode == .call && !route.inputIsHeadset {
+                Text("Bir uygulama kulaklığın mikrofonunu kullanıyor. O uygulamanın ses ayarından mikrofonu Mac'e alın.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Toggle("Mikrofon olarak kulaklığı kullanma", isOn: $route.avoidHeadsetMic)
+                .toggleStyle(.checkbox).font(.caption)
+                .help("Açıkken giriş kulaklığa geçerse kendiliğinden Mac'in mikrofonuna geri alınır; kulaklık müzik kalitesinde kalır.")
+        }
     }
 
     var soundTab: some View {
@@ -431,6 +534,7 @@ struct ContentView: View {
 @main
 struct QCYKontrolApp: App {
     @StateObject private var dev = QCYDevice()
+    @StateObject private var route = AudioRoute()
 
     init() {
         // İlk çalıştırmada Mac açılışında otomatik başlat (Sistem Ayarları › Genel › Giriş Öğeleri'nden kapatılabilir).
@@ -444,7 +548,7 @@ struct QCYKontrolApp: App {
     var body: some Scene {
         // Simge yalnız kulaklık Mac'e bağlıyken görünür.
         MenuBarExtra(isInserted: Binding(get: { dev.audioConnected }, set: { _ in })) {
-            ContentView(dev: dev)
+            ContentView(dev: dev, route: route)
         } label: {
             Image(systemName: dev.ancMode == .anc ? "earbuds.case.fill" : "earbuds")
         }
